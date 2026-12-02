@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USDT — Send Only</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071321;color:#eef5fc;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:22px 16px}.wrap{max-width:520px;margin:0 auto}.header{display:flex;gap:14px;align-items:center;margin:10px 0 26px}.logo{width:58px;height:58px;border-radius:18px;background:#20b99f;display:grid;place-items:center;color:#062334;font-size:28px;font-weight:800}.title{font-size:23px;font-weight:800}.sub{color:#9fb3c9;margin-top:5px}.panel{background:#102238;border:1px solid #29415e;border-radius:23px;padding:23px;margin:18px 0}.eyebrow{color:#a9bfd4}.balance{font-size:clamp(30px,9vw,42px);font-weight:800;margin:12px 0}.tag{display:inline-block;padding:7px 11px;border-radius:18px;background:#1c3042;color:#b8d7ed;font-size:12px}.label{display:block;color:#afc1d3;font-size:14px;margin:18px 0 8px}.value{background:#081727;border:1px solid #2c4764;border-radius:13px;padding:14px;overflow-wrap:anywhere}.btn{width:100%;border:0;border-radius:14px;background:#267de4;color:white;font-weight:750;font-size:17px;padding:16px;margin-top:15px}.status{background:#1b3045;border:1px solid #294760;border-radius:13px;padding:13px;margin-top:14px;color:#d6e5f2;font-size:13px;line-height:1.5}.note{color:#90a7bd;font-size:12px;line-height:1.55}.muted{color:#9fb3c9;line-height:1.55}.footer{text-align:center;color:#718ba4;font-size:12px;margin:18px 0}
+</style>
+</head>
+<body><main class="wrap">
+<header class="header"><div class="logo">₮</div><div><div class="title">USDT — Send Only</div><div class="sub">TRON · TRC20 · Yalnız oxuma rejimi</div></div></header>
+<section class="panel"><div class="eyebrow">Real USDT balansı</div><div class="balance" id="balance">— USDT</div><span class="tag" id="network">Cüzdan qoşulmayıb</span><div class="label">Qoşulmuş TRON ünvanı</div><div class="value" id="address">—</div><button class="btn" id="connect">TronLink cüzdanını qoş</button><div class="status" id="status" role="status">TronLink-in DApp brauzerində açın və cüzdanı yalnız ünvan/balans oxumaq üçün qoşun.</div></section>
+<section class="panel"><b>Təhlükəsizlik</b><p class="muted">Bu səhifə yalnız rəsmi TRON Mainnet USDT kontraktından balans oxuyur. Heç bir transfer, imza, swap və ya token approval etmir.</p><p class="note">Heç vaxt seed phrase və ya private key daxil etməyin. Balans blokçeyndəki faktiki USDT məbləğidir; demo balans göstərilmir.</p></section>
+<div class="footer">USDT TRC20 · Read-only · No transfer</div>
+</main>
+<script>
+'use strict';
+const USDT_CONTRACT='TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+const balanceEl=document.getElementById('balance');
+const addressEl=document.getElementById('address');
+const networkEl=document.getElementById('network');
+const statusEl=document.getElementById('status');
+const connectBtn=document.getElementById('connect');
+let tronProvider=null, tronWeb=null, currentAddress='';
+function status(message){statusEl.textContent=message;}
+function getProvider(){return window.tronLink || window.tron || null;}
+async function connectWallet(){
+  connectBtn.disabled=true; connectBtn.textContent='Qoşulur…';
+  try{
+    tronProvider=getProvider();
+    if(!tronProvider){status('TronLink bu brauzerə qoşulmayıb. Saytı TronLink tətbiqinin DApp Browser bölməsində açın.');return;}
+    if(typeof tronProvider.request==='function'){
+      try{await tronProvider.request({method:'tron_requestAccounts'});}catch(e){
+        if(e && (e.code===4001 || /reject|denied/i.test(String(e.message||'')))) throw e;
+      }
+    }
+    tronWeb=tronProvider.tronWeb || window.tronWeb || window.tron?.tronWeb || null;
+    if(!tronWeb || !tronWeb.ready){status('TronLink tapıldı, amma cüzdan hələ hazır deyil. TronLink DApp brauzerində səhifəni yenidən açın.');return;}
+    currentAddress=tronWeb.defaultAddress && tronWeb.defaultAddress.base58;
+    if(!currentAddress){status('Cüzdan ünvanı paylaşılmadı. TronLink-də bu sayt üçün bağlantı icazəsini təsdiqləyin.');return;}
+    addressEl.textContent=currentAddress;
+    networkEl.textContent='TRON Mainnet · Qoşuldu';
+    status('Cüzdan qoşuldu. Rəsmi USDT kontraktından balans oxunur…');
+    const contract=await tronWeb.contract().at(USDT_CONTRACT);
+    const raw=await contract.balanceOf(currentAddress).call();
+    const rawString=raw.toString();
+    const amount=Number(rawString)/1_000_000;
+    if(!Number.isFinite(amount)) throw new Error('Balance parse error');
+    balanceEl.textContent=amount.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:6})+' USDT';
+    status('Hazırdır: real USDT balansı TRON Mainnet-dən oxundu. Bu səhifədə göndərmə və imzalama funksiyası yoxdur.');
+  }catch(error){
+    balanceEl.textContent='Balans oxunmadı';
+    status('Bağlantı və ya balans sorğusu tamamlanmadı. TronLink-in DApp brauzerində yenidən yoxlayın. Heç bir əməliyyat imzalanmayıb.');
+  }finally{connectBtn.disabled=false;connectBtn.textContent='TronLink cüzdanını qoş';}
+}
+connectBtn.addEventListener('click',connectWallet);
+window.addEventListener('tronLinkReady',()=>{tronProvider=getProvider();});
+</script>
+</body></html>
