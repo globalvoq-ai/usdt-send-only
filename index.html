@@ -1,78 +1,107 @@
 
-
 <!DOCTYPE html>
 <html lang="az">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>USDT Send Only Demo</title>
+<title>USDT Wallet</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;background:#101827;color:white;
-font-family:Arial,sans-serif;padding:22px;
-}
-.wrap{max-width:440px;margin:35px auto}
-.panel{
-background:#1d2a3d;border-radius:18px;
-padding:24px;margin-bottom:18px;
-}
-h1{font-size:25px}
-.label{color:#aebbd0;font-size:14px}
-.balance{font-size:35px;font-weight:bold;margin:16px 0}
-input{
-width:100%;padding:15px;margin:10px 0;
-border-radius:10px;border:1px solid #52627a;
-background:#101827;color:white;font-size:16px;
-}
-button{
-width:100%;padding:16px;border:0;
-border-radius:10px;background:#20a879;
-color:white;font-size:17px;font-weight:bold;
-}
-.note{color:#ffc66d;font-size:13px;line-height:1.5}
-#result{margin-top:15px;color:#7ce5b7}
+body{margin:0;padding:22px;background:#101827;color:white;font-family:Arial}
+.wrap{max-width:440px;margin:30px auto}
+.panel{background:#1d2a3d;border-radius:18px;padding:24px;margin-bottom:18px}
+h1{font-size:27px}
+button{width:100%;padding:16px;border:0;border-radius:10px;background:#20a879;color:white;font-size:17px;font-weight:bold}
+.label{color:#aebbd0}
+.balance{font-size:32px;font-weight:bold}
+.address{font-size:13px;word-break:break-all;color:#7ce5b7}
+.note{color:#ffc66d;line-height:1.5}
+#status{color:#7ce5b7;word-break:break-word}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="panel">
 <h1>USDT Wallet</h1>
-<p class="note">DEMO MODE — REAL FUNDS NOT AVAILABLE</p>
-<p class="label">Demo balance</p>
-<div class="balance">1,000,000 USDT</div>
-<p class="label">Network: TRON (TRC20) — Simulation</p>
+<p class="note">Demo balance — not real funds</p>
+<p class="balance">1,000,000 USDT</p>
+<p class="label">TRON (TRC20)</p>
 </div>
+
+<div class="panel">
+<h2>Connect TronLink</h2>
+<button id="connect">Connect Wallet</button>
+<p id="status">Wallet not connected</p>
+<p class="label">Wallet address</p>
+<p id="address" class="address">Not connected</p>
+</div>
+
 <div class="panel">
 <h2>Send USDT</h2>
-<p class="label">Recipient address</p>
-<input id="address" placeholder="Enter demo address">
-<p class="label">Amount (USDT)</p>
-<input id="amount" type="number" placeholder="Enter amount">
-<button onclick="sendDemo()">Send Demo</button>
-<div id="result"></div>
+<p class="note">Demo only. Real transfers are disabled.</p>
 </div>
-<p class="note">
-This is a visual demonstration only. No wallet connection,
-blockchain transaction or real USDT transfer is performed.
-</p>
 </div>
+
 <script>
-function sendDemo(){
-const address=document.getElementById('address').value.trim();
-const amount=Number(document.getElementById('amount').value);
-const result=document.getElementById('result');
-if(!address||!amount||amount<=0){
-result.textContent="Enter a demo address and valid amount.";
-return;
+let provider = null;
+
+window.addEventListener("TIP6963:announceProvider", function(e) {
+  if(e.detail && e.detail.info &&
+     e.detail.info.name === "TronLink") {
+    provider = e.detail.provider;
+  }
+});
+
+window.dispatchEvent(new Event("TIP6963:requestProvider"));
+
+async function connectWallet() {
+  const status = document.getElementById("status");
+  const addressBox = document.getElementById("address");
+
+  try {
+    provider = provider || window.tron;
+
+    if(!provider || !provider.request) {
+      status.textContent =
+        "TronLink tapılmadı. Saytı TronLink Discover daxilində aç.";
+      return;
+    }
+
+    status.textContent = "Cüzdan bağlantısı gözlənilir...";
+
+    const accounts = await provider.request({
+      method: "eth_requestAccounts"
+    });
+
+    if(!accounts || !accounts.length) {
+      status.textContent = "Cüzdan hesabı alınmadı.";
+      return;
+    }
+
+    const tronWeb = provider.tronWeb;
+    if(!tronWeb || !tronWeb.ready) {
+      status.textContent =
+        "TronLink icazəsi alındı, amma cüzdan hələ hazır deyil. Yenidən yoxla.";
+      return;
+    }
+
+    const address =
+      tronWeb.defaultAddress.base58 || accounts[0];
+
+    addressBox.textContent = address;
+    status.textContent = "Cüzdan uğurla qoşuldu!";
+  } catch(error) {
+    if(error.code === 4001) {
+      status.textContent = "Bağlantı istifadəçi tərəfindən rədd edildi.";
+    } else {
+      status.textContent =
+        "Bağlantı xətası: " + (error.message || "Naməlum xəta");
+    }
+  }
 }
-if(amount>1000000){
-result.textContent="Amount exceeds demo balance.";
-return;
-}
-result.textContent="Demo only: simulated send of "+
-amount.toLocaleString()+" USDT. No funds transferred.";
-}
+
+document.getElementById("connect")
+  .addEventListener("click", connectWallet);
 </script>
 </body>
 </html>
