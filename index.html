@@ -1,107 +1,30 @@
-
-<!DOCTYPE html>
-<html lang="az">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>USDT Wallet</title>
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>USDT Wallet — TRON</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:22px;background:#101827;color:white;font-family:Arial}
-.wrap{max-width:440px;margin:30px auto}
-.panel{background:#1d2a3d;border-radius:18px;padding:24px;margin-bottom:18px}
-h1{font-size:27px}
-button{width:100%;padding:16px;border:0;border-radius:10px;background:#20a879;color:white;font-size:17px;font-weight:bold}
-.label{color:#aebbd0}
-.balance{font-size:32px;font-weight:bold}
-.address{font-size:13px;word-break:break-all;color:#7ce5b7}
-.note{color:#ffc66d;line-height:1.5}
-#status{color:#7ce5b7;word-break:break-word}
-</style>
-</head>
-<body>
-<div class="wrap">
-<div class="panel">
-<h1>USDT Wallet</h1>
-<p class="note">Demo balance — not real funds</p>
-<p class="balance">1,000,000 USDT</p>
-<p class="label">TRON (TRC20)</p>
-</div>
-
-<div class="panel">
-<h2>Connect TronLink</h2>
-<button id="connect">Connect Wallet</button>
-<p id="status">Wallet not connected</p>
-<p class="label">Wallet address</p>
-<p id="address" class="address">Not connected</p>
-</div>
-
-<div class="panel">
-<h2>Send USDT</h2>
-<p class="note">Demo only. Real transfers are disabled.</p>
-</div>
-</div>
-
+:root{color-scheme:dark;--bg:#101827;--card:#1d2a3d;--field:#101827;--line:#42536b;--text:#f7f9fc;--muted:#aebbd0;--green:#20ad82;--gold:#f5c36b;--red:#ff8585}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Arial,sans-serif}.wrap{width:min(100% - 28px,520px);margin:26px auto 50px}.card{background:var(--card);border-radius:25px;padding:26px;margin:0 0 20px;box-shadow:0 8px 24px #0002}h1{font-size:29px;margin:0 0 12px}h2{font-size:23px;margin:0 0 18px}.muted{color:var(--muted)}.gold{color:var(--gold)}.green{color:#75dfba}.balance{font-size:clamp(32px,9vw,48px);font-weight:700;overflow-wrap:anywhere;margin:12px 0}.demo{border:1px solid #8c713b;background:#332d25;border-radius:14px;padding:15px;margin-top:16px}.demo strong{display:block;font-size:28px;overflow-wrap:anywhere}label{display:block;color:var(--muted);margin:17px 0 7px}input{width:100%;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);font-size:17px;outline:none}input:focus{border-color:#67b8ff}button{width:100%;border:0;border-radius:12px;padding:15px 18px;margin-top:13px;background:var(--green);color:white;font-size:17px;font-weight:700;cursor:pointer}button.secondary{background:#33445b}button:disabled{opacity:.5;cursor:not-allowed}.status{padding:12px 14px;border-radius:10px;background:#101827;color:#8fe0c2;overflow-wrap:anywhere;margin-top:14px}.status.error{color:var(--red)}.small{font-size:13px;color:var(--muted)}.address{overflow-wrap:anywhere;word-break:break-all;color:#8fe0c2;margin-top:6px}.row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #ffffff18}.row:last-child{border-bottom:0}a{color:#8bc7ff;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #ffffff20;margin:18px 0}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:13px;padding:4px 8px 30px}
+</style></head><body><main class="wrap">
+<section class="card"><h1>USDT Wallet</h1><p class="gold">TRON Mainnet · TRC20</p><div class="muted">Real USDT balance</div><div class="balance" id="usdtBalance">— USDT</div><div class="row"><span class="muted">Real TRX balance</span><strong id="trxBalance">— TRX</strong></div><div class="demo"><span class="gold">DEMO BALANCE — REAL FUNDS DEYİL</span><strong>1,000,000 USDT</strong><span class="small">Bu rəqəm yalnız nümayiş üçündür; blokçeyndə mövcud balans deyil və göndərilə bilməz.</span></div></section>
+<section class="card"><h2>TronLink cüzdanı</h2><button id="connectBtn">Connect Wallet</button><button id="disconnectBtn" class="secondary hidden">Disconnect</button><div id="walletStatus" class="status">Cüzdan qoşulmayıb.</div><p class="muted">Wallet address</p><div id="walletAddress" class="address">Not connected</div><p class="small">Disconnect bu səhifədəki sessiyanı bağlayır. Saytın TronLink icazəsini ləğv etmək üçün TronLink tətbiqinin qoşulmuş saytlar bölməsindən ayrıca silin.</p><button id="refreshBtn" class="secondary" disabled>Balansları yenilə</button></section>
+<section class="card"><h2>Real USDT göndər</h2><p class="small">Bu bölmə yalnız real TRON Mainnet USDT balansından istifadə edir. Demo balans göndərilə bilməz.</p><label for="recipient">Alıcının TRON ünvanı</label><input id="recipient" type="text" placeholder="T ilə başlayan TRON ünvanı" autocomplete="off" spellcheck="false"><label for="amount">Məbləğ (USDT)</label><input id="amount" type="number" min="0.000001" step="0.000001" placeholder="Məsələn: 10"><button id="sendBtn" disabled>USDT göndər</button><div id="sendStatus" class="status">Göndərmək üçün əvvəlcə cüzdanı qoşun.</div><div id="txLink" class="small"></div><p class="small">Göndər düyməsindən sonra ünvan və məbləği bir daha təsdiqləyəcəksiniz. Son imza TronLink pəncərəsində edilir. Şəbəkə komissiyası üçün TRX tələb oluna bilər.</p></section>
+<section class="card"><h2>Təhlükəsizlik</h2><ul class="small"><li>Seed phrase, private key və parol bu sayta daxil edilməməlidir.</li><li>Yalnız rəsmi TRON Mainnet USDT kontraktı istifadə olunur.</li><li>Ünvanı və məbləği TronLink təsdiq pəncərəsində də yoxlayın.</li><li>Blokçeyn köçürmələri adətən geri qaytarılmır.</li></ul></section><footer>USDT Wallet · TRON / TRC20 · Demo balans real vəsait deyil.</footer></main>
 <script>
-let provider = null;
-
-window.addEventListener("TIP6963:announceProvider", function(e) {
-  if(e.detail && e.detail.info &&
-     e.detail.info.name === "TronLink") {
-    provider = e.detail.provider;
-  }
-});
-
-window.dispatchEvent(new Event("TIP6963:requestProvider"));
-
-async function connectWallet() {
-  const status = document.getElementById("status");
-  const addressBox = document.getElementById("address");
-
-  try {
-    provider = provider || window.tron;
-
-    if(!provider || !provider.request) {
-      status.textContent =
-        "TronLink tapılmadı. Saytı TronLink Discover daxilində aç.";
-      return;
-    }
-
-    status.textContent = "Cüzdan bağlantısı gözlənilir...";
-
-    const accounts = await provider.request({
-      method: "eth_requestAccounts"
-    });
-
-    if(!accounts || !accounts.length) {
-      status.textContent = "Cüzdan hesabı alınmadı.";
-      return;
-    }
-
-    const tronWeb = provider.tronWeb;
-    if(!tronWeb || !tronWeb.ready) {
-      status.textContent =
-        "TronLink icazəsi alındı, amma cüzdan hələ hazır deyil. Yenidən yoxla.";
-      return;
-    }
-
-    const address =
-      tronWeb.defaultAddress.base58 || accounts[0];
-
-    addressBox.textContent = address;
-    status.textContent = "Cüzdan uğurla qoşuldu!";
-  } catch(error) {
-    if(error.code === 4001) {
-      status.textContent = "Bağlantı istifadəçi tərəfindən rədd edildi.";
-    } else {
-      status.textContent =
-        "Bağlantı xətası: " + (error.message || "Naməlum xəta");
-    }
-  }
-}
-
-document.getElementById("connect")
-  .addEventListener("click", connectWallet);
-</script>
-</body>
-</html>
+"use strict";
+const USDT_CONTRACT="TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",USDT_DECIMALS=6;
+let provider=null,tronWeb=null,account=null,usdtContract=null,busy=false;
+const $=id=>document.getElementById(id);
+function setStatus(id,msg,error=false){const e=$(id);e.textContent=msg;e.classList.toggle("error",!!error)}
+function shortAddress(v){return v?v.slice(0,7)+"…"+v.slice(-6):"Not connected"}
+function rawString(v){return v&&typeof v.toString==="function"?v.toString(10):String(v)}
+function formatUnits(raw,d){const n=BigInt(rawString(raw)),b=10n**BigInt(d),w=n/b,f=(n%b).toString().padStart(d,"0").replace(/0+$/,"");return w.toLocaleString("en-US")+(f?"."+f:"")}
+function parseUsdt(v){const s=String(v).trim();if(!/^(?:\d+)(?:\.\d{1,6})?$/.test(s))throw Error("Məbləği maksimum 6 onluq rəqəmlə daxil edin.");const [w,f=""]=s.split(".");const n=BigInt(w)*1000000n+BigInt((f+"000000").slice(0,6));if(n<=0n)throw Error("Məbləğ sıfırdan böyük olmalıdır.");return n.toString()}
+function detectProvider(){if(window.tron&&window.tron.isTronLink)return window.tron;if(window.tronLink&&window.tronLink.tronWeb)return window.tronLink;return null}
+function hostOf(t){return[t?.fullNode?.host,t?.solidityNode?.host,t?.eventServer?.host].filter(Boolean).join(" ").toLowerCase()}
+function assertMainnet(t){const h=hostOf(t);if(/shasta|nile|testnet/i.test(h))throw Error("Testnet aşkarlandı. Real USDT göndərilməsi dayandırıldı.");if(!/api\.trongrid\.io|api\.tronstack\.io/i.test(h))throw Error("TRON Mainnet təsdiqlənmədi. TronLink şəbəkəsini Mainnet edin; təhlükəsizlik üçün əməliyyat dayandırıldı.")}
+async function waitProvider(){provider=detectProvider();if(provider)return provider;await new Promise(resolve=>{let done=false;const finish=()=>{if(!done){done=true;resolve()}};window.addEventListener("TIP6963:announceProvider",e=>{const p=e.detail?.provider,n=e.detail?.info?.name;if(p&&(!n||n.toLowerCase().includes("tronlink"))){provider=p;finish()}},{once:true});window.dispatchEvent(new Event("TIP6963:requestProvider"));setTimeout(finish,1400)});provider=provider||detectProvider();if(!provider)throw Error("TronLink tapılmadı. Saytı TronLink tətbiqinin Discover bölməsindən açın.");return provider}
+async function connectWallet(){if(busy)return;busy=true;$("connectBtn").disabled=true;setStatus("walletStatus","TronLink axtarılır…");try{const p=await waitProvider();let result=null;if(typeof p.request==="function"){try{result=await p.request({method:"eth_requestAccounts"})}catch(e){if(e?.code!==4200)throw e;result=await p.request({method:"tron_requestAccounts"})}}else if(window.tronLink?.request){result=await window.tronLink.request({method:"tron_requestAccounts"})}tronWeb=p.tronWeb||window.tronWeb||window.tronLink?.tronWeb;if(!tronWeb||!tronWeb.ready)throw Error("TronLink icazəsi tamamlanmadı və ya cüzdan kilidlidir. TronLink-i açıb yenidən yoxlayın.");account=(Array.isArray(result)&&result[0])||tronWeb.defaultAddress?.base58;if(!account||!tronWeb.isAddress(account))throw Error("Cüzdan ünvanı alınmadı.");assertMainnet(tronWeb);const c=await tronWeb.contract().at(USDT_CONTRACT),symbol=await c.symbol().call(),decimals=Number(rawString(await c.decimals().call()));if(String(symbol).toUpperCase()!=="USDT"||decimals!==USDT_DECIMALS)throw Error("Rəsmi USDT kontraktı təsdiqlənmədi. Əməliyyat dayandırıldı.");usdtContract=c;$("walletAddress").textContent=account;$("connectBtn").classList.add("hidden");$("disconnectBtn").classList.remove("hidden");$("refreshBtn").disabled=false;$("sendBtn").disabled=false;setStatus("walletStatus","Cüzdan uğurla qoşuldu: "+shortAddress(account));await refreshBalances();attachEvents(p)}catch(e){account=null;tronWeb=null;usdtContract=null;setStatus("walletStatus",e.message||"Cüzdan bağlantısı alınmadı.",true)}finally{busy=false;$("connectBtn").disabled=false}}
+async function refreshBalances(){if(!tronWeb||!account||!usdtContract)return;try{assertMainnet(tronWeb);const [trx,usdt]=await Promise.all([tronWeb.trx.getBalance(account),usdtContract.balanceOf(account).call()]);$("trxBalance").textContent=formatUnits(trx,6)+" TRX";$("usdtBalance").textContent=formatUnits(usdt,6)+" USDT";setStatus("sendStatus","Real balans yeniləndi. Göndərmək üçün ünvan və məbləği daxil edin.")}catch(e){setStatus("sendStatus",e.message||"Balans oxunmadı.",true)}}
+function disconnectWallet(){account=null;tronWeb=null;usdtContract=null;$("walletAddress").textContent="Not connected";$("trxBalance").textContent="— TRX";$("usdtBalance").textContent="— USDT";$("connectBtn").classList.remove("hidden");$("disconnectBtn").classList.add("hidden");$("refreshBtn").disabled=true;$("sendBtn").disabled=true;setStatus("walletStatus","Bu səhifədəki cüzdan sessiyası bağlandı.");setStatus("sendStatus","Göndərmək üçün cüzdanı yenidən qoşun.");$("txLink").textContent=""}
+function attachEvents(p){if(!p||typeof p.on!=="function"||p.__walletEvents)return;p.__walletEvents=true;p.on("accountsChanged",a=>{if(!Array.isArray(a)||!a.length){disconnectWallet();return}if(a[0]!==account){disconnectWallet();setStatus("walletStatus","Cüzdan hesabı dəyişdi. Yenidən qoşun.")}});p.on("chainChanged",()=>{disconnectWallet();setStatus("walletStatus","Şəbəkə dəyişdi. Mainnet seçib yenidən qoşun.",true)})}
+async function sendUsdt(){if(busy||!account||!tronWeb||!usdtContract)return;busy=true;$("sendBtn").disabled=true;$("txLink").textContent="";try{assertMainnet(tronWeb);const to=$("recipient").value.trim();if(!tronWeb.isAddress(to))throw Error("Alıcının TRON ünvanı düzgün deyil.");if(to===account)throw Error("Öz ünvanınıza göndərməyin. Ünvanı yoxlayın.");const raw=parseUsdt($("amount").value),bal=rawString(await usdtContract.balanceOf(account).call());if(BigInt(raw)>BigInt(bal))throw Error("Real USDT balansı kifayət deyil. Demo balans göndərilə bilməz.");const amount=formatUnits(raw,6);if(!confirm("REAL USDT köçürməsi üçün son yoxlama:\\n\\nŞəbəkə: TRON Mainnet (TRC20)\\nGöndərən: "+account+"\\nAlıcı: "+to+"\\nMəbləğ: "+amount+" USDT\\n\\nBu əməliyyat realdır və geri qaytarılmaya bilər. Davam edilsin?")){setStatus("sendStatus","İstifadəçi əməliyyatı ləğv etdi.");return}setStatus("sendStatus","TronLink təsdiqi gözlənilir. TronLink pəncərəsində ünvanı və məbləği yenidən yoxlayın…");const r=await usdtContract.transfer(to,raw).send({feeLimit:100000000,callValue:0,shouldPollResponse:true});const tx=typeof r==="string"?r:(r?.txid||r?.transaction?.txID||"");setStatus("sendStatus","TronLink əməliyyatı qəbul etdi. Tranzaksiyanı Tronscan-da yoxlayın.");if(tx){const a=document.createElement("a");a.href="https://tronscan.org/#/transaction/"+encodeURIComponent(tx);a.target="_blank";a.rel="noopener noreferrer";a.textContent="Tronscan-da tranzaksiyaya bax: "+tx;$("txLink").replaceChildren(a)}await refreshBalances()}catch(e){setStatus("sendStatus",e?.message||"Əməliyyat tamamlanmadı.",true)}finally{busy=false;$("sendBtn").disabled=!account}}
+$("connectBtn").addEventListener("click",connectWallet);$("disconnectBtn").addEventListener("click",disconnectWallet);$("refreshBtn").addEventListener("click",refreshBalances);$("sendBtn").addEventListener("click",sendUsdt);window.addEventListener("load",()=>{provider=detectProvider();if(provider?.tronWeb?.ready)setStatus("walletStatus","TronLink aşkarlandı. Qoşulmaq üçün düyməni basın.")});
+</script></body></html>
